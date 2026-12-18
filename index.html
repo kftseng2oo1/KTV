@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="老歌伴唱">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0d3b3e">
+<title>老歌伴唱</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--teal:#0d3b3e;--bg:#e9f0ee;--card:#fff;--ink:#10282a;--sub:#48605f;--line:#c3d2cf;--red:#b82a1b;--gold:#ffce54;
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:20px;-webkit-text-size-adjust:100%}
+html.xl{font-size:24px}
+html.xl h1{font-size:1.35rem;letter-spacing:0}
+html.xl .top .lucky{font-size:.9rem;padding:6px 10px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.45}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;border-radius:12px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+header{background:var(--teal);color:#fff;padding:calc(12px + var(--sat)) 0 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{white-space:nowrap;font-size:1.7rem;margin:0;letter-spacing:.08em;line-height:1.2}
+.lucky{white-space:nowrap;background:var(--gold);color:#2b1d00;font-weight:700;min-height:52px;padding:6px 16px}
+#q{width:100%;min-height:56px;margin-top:12px;border:0;border-radius:12px;padding:0 16px;font-size:1.1rem;background:#fff;color:var(--ink)}
+#q::placeholder{color:#5b7170}
+.tabs{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;border-bottom:2px solid var(--line)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tabs button{min-height:54px;background:#fff;border:2px solid var(--line);font-weight:700;padding:4px 0}
+.tabs button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+#list{list-style:none;margin:0;padding:4px 0 0}
+#list li{display:flex;align-items:stretch;gap:8px;border-bottom:1px solid var(--line)}
+.song{flex:1;min-width:0;display:flex;align-items:center;gap:14px;background:none;text-align:left;padding:14px 0;min-height:84px;border-radius:0}
+.song:active{background:#d5e3e0}
+.no{font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--red);font-weight:700;width:2.2em;flex:none}
+.t{display:block;font-size:1.5rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.s{display:block;color:var(--sub);font-size:.95rem}
+.add{flex:none;align-self:center;min-width:76px;min-height:56px;background:#fff;border:2px solid var(--teal);color:var(--teal);font-weight:700;padding:0 8px}
+.add.on{background:var(--teal);color:#fff}
+.empty{padding:28px 0;font-size:1.1rem}
+.big{display:flex;align-items:center;justify-content:center;width:100%;min-height:64px;background:var(--red);color:#fff;font-weight:700;font-size:1.15rem;padding:10px 14px;text-align:center;text-decoration:none;border-radius:12px}
+.ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+.foot{padding:24px 0 calc(130px + var(--sab));text-align:center}
+.link{background:none;color:var(--sub);text-decoration:underline;min-height:48px;padding:0 14px}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--teal);padding:12px 0 calc(12px + var(--sab))}
+#bar .wrap{display:flex;gap:10px;align-items:center;color:#fff}
+#barText{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+#bar button{background:var(--gold);color:#2b1d00;font-weight:700;min-height:56px;padding:0 20px;flex:none}
+#play{background:#062325;color:#fff;min-height:100vh;padding-top:var(--sat)}
+.phead{display:flex;align-items:center;gap:12px;padding:10px 14px;max-width:1100px;margin:0 auto}
+.back{background:#fff;color:var(--teal);font-weight:700;min-height:54px;padding:0 16px;flex:none}
+#pt{font-size:1.4rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+#ps{color:#bcd2cf;font-size:.95rem}
+.stage{max-width:1100px;margin:0 auto}
+.video{position:relative;width:100%;padding-top:56.25%;background:#000}
+.video iframe,.video #yt{position:absolute;left:0;top:0;width:100%;height:100%;border:0}
+#msg{padding:14px;font-size:1.15rem;font-weight:700;color:var(--gold);min-height:60px;text-align:center}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
+.ctl button{min-height:70px;font-size:1.15rem;font-weight:700;background:#17494c;color:#fff}
+.ctl .main{background:var(--gold);color:#2b1d00}
+.next{padding:18px 14px calc(24px + var(--sab));color:#dbe8e6}
+.next h2{font-size:1.1rem;margin:0 0 6px}
+#qlist{margin:0;padding:0;list-style:none}
+#qlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #2a5558;font-size:1.15rem}
+#qlist button{background:none;border:2px solid #5d8582;color:#fff;min-height:48px;padding:0 14px;flex:none}
+#nov{padding:20px 14px}
+#nov p{margin:0 0 14px;font-size:1.15rem}
+#nov .big+.big{margin-top:10px}
+#done{padding:26px 14px;text-align:center}
+#done b{display:block;font-size:2.2rem;color:var(--gold);line-height:1.3;margin-bottom:6px}
+#done p{margin:0 0 16px;font-size:1.15rem}
+#set{padding:calc(14px + var(--sat)) 0 calc(60px + var(--sab))}
+#set h2{font-size:1.2rem;margin:30px 0 6px}
+#set p{margin:0 0 10px;color:var(--sub);font-size:.9rem}
+#set input,#set textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px;background:#fff;margin-bottom:10px;min-height:54px}
+#set textarea{height:110px;font-size:.8rem;word-break:break-all}
+#set .big{margin-bottom:10px}
+.backd{background:var(--teal);color:#fff}
+.stat{font-weight:700;color:var(--red)!important;min-height:1.5em}
+#offer{background:var(--gold);color:#2b1d00;padding:14px 0}
+#offer p{margin:0 0 10px;font-weight:700}
+#offer .row{display:flex;gap:10px}
+#offer button{flex:1;min-height:56px;background:#fff;font-weight:700}
+#offer .yes{background:var(--teal);color:#fff}
+@media (orientation:landscape) and (max-height:560px){
+html.playing .phead{padding:6px 14px}
+.stage.live{display:flex;max-width:none}
+.stage.live .vbox{flex:none;width:calc((100vh - 76px)*1.7778);max-width:72vw}
+.stage.live .side{flex:1;min-width:0}
+.stage.live .ctl{grid-template-columns:1fr 1fr;gap:8px;padding:0 10px}
+.stage.live .ctl button{min-height:72px;font-size:.95rem;padding:4px}
+.stage.live #msg{min-height:0;padding:4px 10px;font-size:.9rem}
+}
+</style>
+</head>
+<body>
+<main id="home">
+ <header><div class="wrap">
+  <div class="top"><h1>老歌伴唱</h1><button class="lucky" id="lucky">隨便來一首</button></div>
+  <input id="q" type="search" autocomplete="off" placeholder="找歌名、歌手或歌號" aria-label="找歌名、歌手或歌號">
+ </div></header>
+ <div id="offer" hidden><div class="wrap"><p>收到家人準備的歌單，要使用嗎？</p><div class="row"><button class="yes" id="offerY">好，使用</button><button id="offerN">不用</button></div></div></div>
+ <nav class="tabs" aria-label="歌曲分類"><div class="wrap" id="tabs"></div></nav>
+ <div class="wrap">
+  <ul id="list"></ul>
+  <div class="empty" id="empty" hidden><p id="emptyT"></p><button class="big" id="findNew"></button></div>
+  <div class="foot"><button class="link" id="toSet">家人設定</button></div>
+ </div>
+ <div id="bar" hidden><div class="wrap"><span id="barText"></span><button id="barGo">開始唱</button></div></div>
+</main>
+
+<main id="play" hidden>
+ <div class="phead"><button class="back" id="back">回歌單</button><div><div id="pt"></div><div id="ps"></div></div></div>
+ <div class="stage" id="stage">
+  <div class="vbox" id="vbox"><div class="video"><div id="yt"></div></div></div>
+  <div class="side">
+   <div id="msg" role="status"></div>
+   <div class="ctl" id="ctl">
+    <button class="main" id="bPause">暫停</button><button id="bAgain">從頭唱</button>
+    <button id="bOther">換一個影片</button><button id="bNext">下一首</button>
+    <button id="bFav">加入最愛</button><button id="bYT">用 YouTube 開</button>
+   </div>
+  </div>
+ </div>
+ <div id="nov" hidden><p id="novT"></p><a class="big" id="novA" target="_blank" rel="noopener">到 YouTube 唱這首</a><button class="big ghost" id="novS">家人設定</button></div>
+ <div id="done" hidden><b>唱得真好！</b><p id="doneT"></p><button class="big" id="doneNext"></button><button class="big ghost" id="doneAgain" style="margin-top:10px">再唱一次</button></div>
+ <div class="next" id="nextBox"><h2>接下來</h2><ul id="qlist"></ul></div>
+</main>
+
+<main id="set" hidden><div class="wrap">
+ <button class="back backd" id="setBack">回歌單</button>
+ <h2>字體大小</h2>
+ <button class="big ghost" id="bSize"></button>
+
+ <h2>1. YouTube 搜尋金鑰</h2>
+ <p>到 Google Cloud 啟用 YouTube Data API v3 並建立 API 金鑰，記得把「網站限制」設成你的網址。金鑰只存在這支手機，不會放進分享的歌單。</p>
+ <input id="key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="貼上 API 金鑰" aria-label="API 金鑰">
+ <button class="big" id="keySave">儲存金鑰</button>
+ <p class="stat" id="keyStat" role="status"></p>
+
+ <h2>2. 先把歌都找好</h2>
+ <p id="cnt"></p>
+ <button class="big" id="batch">幫還沒有影片的歌找影片</button>
+ <p class="stat" id="batStat" role="status"></p>
+
+ <h2>3. 傳給長輩的手機</h2>
+ <p>連結裡有找好的影片、自己加的歌和最愛。長輩那邊不需要金鑰。先用 Safari 開連結，再加入主畫面。</p>
+ <button class="big" id="share">分享歌單連結</button>
+ <p class="stat" id="shareStat" role="status"></p>
+ <textarea id="shareBox" readonly hidden aria-label="歌單連結"></textarea>
+
+ <h2>自己指定影片</h2>
+ <p>自動找到的不喜歡，或想加新歌，在這裡貼影片連結。歌名和歌單上一樣就會換掉原本的影片。</p>
+ <input id="mT" placeholder="歌名" aria-label="歌名">
+ <input id="mS" placeholder="歌手（可不填）" aria-label="歌手">
+ <input id="mU" placeholder="YouTube 影片連結" autocapitalize="off" aria-label="YouTube 影片連結">
+ <button class="big" id="mSave">存起來</button>
+ <p class="stat" id="mStat" role="status"></p>
+
+ <h2>匯入歌單</h2>
+ <textarea id="imp" placeholder="貼上歌單連結" aria-label="貼上歌單連結"></textarea>
+ <button class="big ghost" id="impGo">匯入</button>
+ <p class="stat" id="impStat" role="status"></p>
+</div></main>
+
+<script>
+(function(){
+'use strict';
+/* 內建歌單：歌號 | 歌名 | 歌手 | 日文原名（日語歌才有）。歌號請勿更動，分享歌單靠它對應 */
+var RAW={tw:['101|望春風|鳳飛飛','102|雨夜花|鄧麗君','103|月夜愁|','104|四季紅|','105|望你早歸|','106|補破網|','107|安平追想曲|','108|港都夜雨|吳晉淮','109|關仔嶺之戀|吳晉淮','110|舊情綿綿|洪一峰','111|淡水暮色|洪一峰','112|思慕的人|洪一峰','113|黃昏的故鄉|文夏','114|媽媽請妳也保重|文夏','115|寶島曼波|文夏','116|孤女的願望|陳芬蘭','117|燒肉粽|郭金發','118|愛拚才會贏|葉啟田','119|浪子的心情|葉啟田','120|車站|張秀卿','121|酒後的心聲|江蕙','122|家後|江蕙'],
+zh:['201|月亮代表我的心|鄧麗君','202|甜蜜蜜|鄧麗君','203|小城故事|鄧麗君','204|何日君再來|鄧麗君','205|我只在乎你|鄧麗君','206|千言萬語|鄧麗君','207|你怎麼說|鄧麗君','208|夜來香|鄧麗君','209|綠島小夜曲|紫薇','210|往事只能回味|尤雅','211|今天不回家|姚蘇蓉','212|負心的人|姚蘇蓉','213|淚的小花|青山','214|榕樹下|余天','215|情人的眼淚|','216|南屏晚鐘|崔萍','217|掌聲響起|鳳飛飛','218|我是一片雲|鳳飛飛','219|楓葉情|鳳飛飛','220|追夢人|鳳飛飛','221|橄欖樹|齊豫','222|外婆的澎湖灣|潘安邦','223|恰似你的溫柔|蔡琴','224|被遺忘的時光|蔡琴'],
+ja:['301|北國之春|千昌夫|北国の春','302|星影的華爾滋|千昌夫|星影のワルツ','303|津輕海峽冬景色|石川小百合|津軽海峡・冬景色','304|川流不息|美空雲雀|川の流れのように','305|蘋果追分|美空雲雀|リンゴ追分','306|任時光從身邊流逝|鄧麗君|時の流れに身をまかせ','307|償還|鄧麗君|つぐない','308|空港|鄧麗君|空港','309|昴|谷村新司|昴','310|瀨戶的新娘|小柳留美子|瀬戸の花嫁','311|長崎今天也下雨|內山田洋與酷五人組|長崎は今日も雨だった','312|昂首向前走|坂本九|上を向いて歩こう','313|幸福在這裡|大津美子|ここに幸あり','314|夜霧今夜多謝你|石原裕次郎|夜霧よ今夜も有難う']};
+var TABS=[['tw','台語'],['zh','國語'],['ja','日語'],['fav','最愛']];
+var BASE=[];
+['tw','zh','ja'].forEach(function(g){RAW[g].forEach(function(r){var p=r.split('|');BASE.push({id:p[0],t:p[1],s:p[2],o:p[3]||'',g:g});});});
+
+function $(i){return document.getElementById(i);}
+var mem={};
+function load(k,d){try{var v=localStorage.getItem('oldsong.'+k);return v===null?d:JSON.parse(v);}catch(e){return k in mem?mem[k]:d;}}
+function save(k,v){mem[k]=v;try{localStorage.setItem('oldsong.'+k,JSON.stringify(v));}catch(e){}}
+var vids=load('vids',{}),mine=load('mine',[]),fav=load('fav',[]),key=load('key',''),queue=[],tab=load('tab','tw');
+var VID=/^[A-Za-z0-9_-]{11}$/;
+
+function all(){return mine.concat(BASE);}
+function byId(id){var a=all(),i;for(i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
+function norm(s){return String(s).toLowerCase().replace(/\s+/g,'').replace(/臺/g,'台').replace(/拼/g,'拚').replace(/妳/g,'你');}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+function on(i,f){$(i).addEventListener('click',f);}
+function subOf(s){return [s.s,s.o&&s.o!==s.t?s.o:''].filter(Boolean).join('　');}
+
+/* ---------- 歌單 ---------- */
+TABS.forEach(function(t){var b=el('button','',t[1]);b.setAttribute('data-g',t[0]);
+ b.addEventListener('click',function(){tab=t[0];save('tab',tab);$('q').value='';draw();window.scrollTo(0,0);});$('tabs').appendChild(b);});
+function draw(){
+ var raw=$('q').value.trim(),q=norm(raw),L=$('list'),rows;
+ [].forEach.call($('tabs').children,function(b){b.setAttribute('aria-pressed',String(!q&&b.getAttribute('data-g')===tab));});
+ rows=all().filter(function(s){
+  if(q)return norm(s.t+'|'+s.s+'|'+s.o).indexOf(q)>=0||s.id.indexOf(q)===0;
+  return tab==='fav'?fav.indexOf(s.id)>=0:s.g===tab;});
+ L.innerHTML='';
+ rows.forEach(function(s){
+  var li=el('li'),b=el('button','song'),box=el('span'),a=el('button','add');
+  b.appendChild(el('span','no',s.id.charAt(0)==='u'?'自選':s.id));
+  box.appendChild(el('span','t',s.t));if(subOf(s))box.appendChild(el('span','s',subOf(s)));b.appendChild(box);
+  b.addEventListener('click',function(){start(s);});
+  function paint(){var y=queue.indexOf(s.id)>=0;a.textContent=y?'已點':'點歌';a.className='add'+(y?' on':'');a.setAttribute('aria-label',(y?'取消 ':'點歌 ')+s.t);}
+  a.addEventListener('click',function(){var i=queue.indexOf(s.id);if(i>=0)queue.splice(i,1);else queue.push(s.id);paint();bar();});
+  paint();li.appendChild(b);li.appendChild(a);L.appendChild(li);});
+ $('empty').hidden=rows.length>0;
+ $('findNew').hidden=!raw;
+ if(raw){$('emptyT').textContent='歌單裡沒有「'+raw+'」。';$('findNew').textContent='到 YouTube 找這首';}
+ else $('emptyT').textContent='還沒有最愛的歌。唱歌的時候按「加入最愛」，就會放在這裡。';
+ bar();
+}
+function bar(){
+ $('bar').hidden=!queue.length;
+ if(queue.length)$('barText').textContent='已點 '+queue.length+' 首：'+queue.map(function(i){var s=byId(i);return s?s.t:'';}).join('、');
+}
+$('q').addEventListener('input',draw);
+$('q').addEventListener('keydown',function(e){if(e.keyCode===13)this.blur();});
+on('findNew',function(){
+ var t=$('q').value.trim().slice(0,60);if(!t)return;
+ if(!key){window.open(ytSearch({t:t,s:'',o:''}),'_blank');return;}
+ start(addMine(t,''));$('q').value='';
+});
+function addMine(t,s){var o={id:'u'+Date.now().toString(36),t:t,s:s,o:'',g:'fav'};mine.unshift(o);save('mine',mine);fav.unshift(o.id);save('fav',fav);return o;}
+on('lucky',function(){
+ var pool=all(),ready=pool.filter(function(s){return vids[s.id]&&vids[s.id].v.length;});
+ if(!key&&ready.length)pool=ready;
+ if(pool.length>1&&cur)pool=pool.filter(function(s){return s.id!==cur.id;});
+ start(pool[Math.floor(Math.random()*pool.length)]);
+});
+on('barGo',nextSong);
+
+/* ---------- 找影片 ---------- */
+function query(s){return s.o?s.o+' カラオケ':(s.t+' '+s.s+' 伴唱 KTV').replace(/\s+/g,' ');}
+function ytSearch(s){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(query(s));}
+function search(s,cb){
+ var x=new XMLHttpRequest();
+ x.open('GET','https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoSyndicated=true&maxResults=10&regionCode=TW&q='+encodeURIComponent(query(s))+'&key='+encodeURIComponent(key));
+ x.timeout=15000;
+ x.onload=function(){
+  var d={},why='',out=[];try{d=JSON.parse(x.responseText);}catch(e){}
+  if(x.status!==200){try{why=d.error.errors[0].reason;}catch(e){}
+   cb(/quota|rateLimit/i.test(why)?'今天的搜尋次數用完了，明天再試。':x.status===400||x.status===403?'金鑰不能用，請檢查金鑰、網站限制和 API 是否啟用。':'YouTube 搜尋失敗（'+x.status+'）。');return;}
+  (d.items||[]).forEach(function(it,i){
+   var id=it.id&&it.id.videoId,ti=(it.snippet&&it.snippet.title)||'',p=0;if(!VID.test(id||''))return;
+   if(/伴唱|伴奏|ktv|karaoke|カラオケ|卡拉/i.test(ti))p+=20;
+   if(norm(ti).indexOf(norm(s.o||s.t))>=0)p+=20;
+   out.push({id:id,p:p-i});});
+  out.sort(function(a,b){return b.p-a.p;});
+  if(!out.length){cb('找不到「'+s.t+'」的伴唱影片。');return;}
+  vids[s.id]={v:out.slice(0,6).map(function(o){return o.id;}),i:0};save('vids',vids);cb('');};
+ x.onerror=x.ontimeout=function(){cb('連不上網路，請檢查 Wi-Fi 再試。');};
+ x.send();
+}
+
+/* ---------- 播放 ---------- */
+var cur=null,player=null,ready=false,pending='',token=0,hintT=0,tries=0,apiFail=false;
+function view(v){['home','play','set'].forEach(function(n){$(n).hidden=n!==v;});document.documentElement.classList.toggle('playing',v==='play');window.scrollTo(0,0);}
+function panel(p){$('stage').hidden=p!=='video';$('stage').classList.toggle('live',p==='video');$('nov').hidden=p!=='nov';$('done').hidden=p!=='done';}
+function msg(t){$('msg').textContent=t||'';}
+function start(s){
+ if(!s)return;
+ var my=++token,i=queue.indexOf(s.id);if(i>=0)queue.splice(i,1);
+ cur=s;tries=0;stop();
+ $('pt').textContent=s.t;$('ps').textContent=subOf(s);favPaint();drawQ();view('play');panel('video');msg('');
+ var r=vids[s.id];
+ if(r&&r.v.length){go();return;}
+ if(!key){noVideo('這首歌還沒準備影片。可以到 YouTube 唱，或請家人先設定。');return;}
+ msg('正在找伴唱影片…');
+ search(s,function(err){if(my!==token)return;if(err)noVideo(err);else go();});
+}
+function noVideo(t){stop();panel('nov');$('novT').textContent=t;$('novA').href=ytSearch(cur);}
+function go(){
+ var r=vids[cur.id],id=r.v[r.i%r.v.length];
+ panel('video');$('bOther').disabled=false;msg('影片準備中…');
+ if(apiFail){noVideo('影片播放器載入失敗，請檢查網路後重開。');return;}
+ if(!player){pending=id;make();}
+ else if(ready)player.loadVideoById(id);else pending=id;
+ clearTimeout(hintT);var my=token;
+ hintT=setTimeout(function(){if(my!==token||$('play').hidden)return;
+  var st=ready?player.getPlayerState():-1;if(st!==1&&st!==2&&st!==0)msg('請按影片中間的播放鍵 ▶');},3000);
+}
+function make(){
+ if(!window.YT||!YT.Player||player||!pending)return;
+ var first=pending;
+ var pv={playsinline:1,autoplay:1,rel:0,iv_load_policy:3,hl:'zh-TW'};
+ if(/^http/.test(location.protocol))pv.origin=location.origin;
+ player=new YT.Player('yt',{width:'100%',height:'100%',videoId:first,playerVars:pv,events:{
+  onReady:function(){ready=true;if($('play').hidden||!cur){player.stopVideo();return;}
+   if(pending&&pending!==first)player.loadVideoById(pending);else player.playVideo();pending='';},
+  onStateChange:function(e){
+   if($('play').hidden){if(e.data===1)player.pauseVideo();return;}
+   if(e.data===1){msg('');tries=0;}
+   if(e.data===2)msg('暫停中');
+   $('bPause').textContent=e.data===1||e.data===3?'暫停':'播放';
+   if(e.data===0)finish();},
+  onError:function(e){
+   if($('play').hidden||!cur)return;
+   if(e.data===153){noVideo('影片要在網站上才能播放，請把這個檔案放到網址上再開。');return;}
+   tries++;var r=vids[cur.id];
+   if(r&&tries<r.v.length){msg('這個影片不能播，換一個…');swap();}
+   else noVideo('找到的影片都不能在這裡播放，請到 YouTube 唱。');}
+ }});
+}
+function stop(){clearTimeout(hintT);pending='';if(player&&ready)try{player.stopVideo();}catch(e){}}
+function swap(){var r=vids[cur.id];r.i=(r.i+1)%r.v.length;save('vids',vids);go();}
+function finish(){
+ panel('done');var n=queue.length?byId(queue[0]):null;
+ $('doneT').textContent=n?'下一首是「'+n.t+'」':'「'+cur.t+'」唱完了';
+ $('doneNext').textContent=n?'唱下一首':'再點一首';
+}
+function nextSong(){if(queue.length)start(byId(queue[0]));else home();}
+function home(){token++;stop();view('home');draw();}
+function drawQ(){
+ $('nextBox').hidden=!queue.length;var L=$('qlist');L.innerHTML='';
+ queue.forEach(function(id){var s=byId(id);if(!s)return;var li=el('li'),b=el('button','','取消');li.appendChild(el('span','',s.t));
+  b.addEventListener('click',function(){queue=queue.filter(function(x){return x!==id;});drawQ();if(!$('done').hidden)finish();});li.appendChild(b);L.appendChild(li);});
+ $('bNext').textContent=queue.length?'下一首':'點別首';
+}
+function favPaint(){$('bFav').textContent=fav.indexOf(cur.id)>=0?'♥ 已在最愛':'加入最愛';}
+on('back',home);on('doneNext',nextSong);on('bNext',nextSong);
+on('doneAgain',function(){start(cur);});
+on('bPause',function(){if(!ready)return;if(player.getPlayerState()===1)player.pauseVideo();else player.playVideo();});
+on('bAgain',function(){if(!ready)return;player.seekTo(0,true);player.playVideo();});
+on('bOther',function(){
+ var r=vids[cur.id],my=token,s=cur,old;if(!r)return;tries=0;
+ if(r.v.length>1){swap();return;}
+ if(!key){msg('這首只有一個影片。');return;}
+ old=r.v[0];msg('正在找別的影片…');
+ search(s,function(err){if(my!==token)return;if(err){msg(err);return;}
+  var n=vids[s.id];n.v=n.v.filter(function(v){return v!==old;});n.v.push(old);n.i=0;save('vids',vids);go();});
+});
+on('bFav',function(){var i=fav.indexOf(cur.id);if(i>=0)fav.splice(i,1);else fav.unshift(cur.id);save('fav',fav);favPaint();});
+on('bYT',function(){var r=vids[cur.id];if(player&&ready)player.pauseVideo();window.open(r?'https://www.youtube.com/watch?v='+r.v[r.i%r.v.length]:ytSearch(cur),'_blank');});
+on('novS',openSet);
+window.onYouTubeIframeAPIReady=make;
+var sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';
+sc.onerror=function(){apiFail=true;if(cur&&!$('play').hidden&&!$('stage').hidden)noVideo('影片播放器載入失敗，請檢查網路後重開。');};document.head.appendChild(sc);
+
+/* ---------- 家人設定 ---------- */
+function size(){var x=load('xl',false);document.documentElement.classList.toggle('xl',x);$('bSize').textContent=x?'目前：特大（按一下改成大）':'目前：大（按一下改成特大）';}
+on('bSize',function(){save('xl',!load('xl',false));size();});
+function missing(){return all().filter(function(s){return !(vids[s.id]&&vids[s.id].v.length);});}
+function count(){var a=all().length;$('cnt').textContent='共 '+a+' 首，已有影片 '+(a-missing().length)+' 首。找過一次就會記住，不必重找。';}
+function openSet(){token++;stop();$('key').value=key;count();view('set');}
+on('toSet',openSet);on('setBack',home);
+on('keySave',function(){key=$('key').value.trim();save('key',key);$('keyStat').textContent=key?'已儲存。':'已清除金鑰。';});
+var busy=false;
+on('batch',function(){
+ if(busy){busy=false;return;}
+ if(!key){$('batStat').textContent='請先儲存 API 金鑰。';return;}
+ var todo=missing(),n=0,skip=0;if(!todo.length){$('batStat').textContent='每首歌都有影片了。';return;}
+ busy=true;$('batch').textContent='停止';
+ function end(t){busy=false;$('batch').textContent='幫還沒有影片的歌找影片';$('batStat').textContent=t;count();}
+ (function step(){
+  if(!busy){end('已停止。');return;}
+  if(n>=todo.length){end(skip?'完成，有 '+skip+' 首找不到。':'完成，每首歌都有影片了。');return;}
+  $('batStat').textContent='第 '+(n+1)+' / '+todo.length+' 首：'+todo[n].t;
+  search(todo[n],function(err){if(err&&err.indexOf('找不到')!==0){end(err);return;}if(err)skip++;n++;count();setTimeout(step,250);});
+ })();
+});
+function pack(){var v={};Object.keys(vids).forEach(function(k){var r=vids[k];if(r.v.length&&byId(k))v[k]=r.v[r.i%r.v.length];});
+ var j=JSON.stringify({v:v,m:mine.map(function(s){return [s.id,s.t,s.s];}),f:fav});
+ return btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function unpack(str){
+ var c=String(str).trim();if(c.indexOf('set=')>=0)c=c.split('set=')[1];
+ try{var d=JSON.parse(decodeURIComponent(escape(atob(c.replace(/-/g,'+').replace(/_/g,'/')))));return d&&typeof d.v==='object'&&d.v?d:null;}catch(e){return null;}}
+function apply(d){
+ var n=0;
+ (Array.isArray(d.m)?d.m:[]).slice(0,500).forEach(function(a){
+  if(Array.isArray(a)&&/^u[a-z0-9]{1,16}$/.test(a[0])&&a[1]&&!byId(a[0]))mine.push({id:a[0],t:String(a[1]).slice(0,60),s:String(a[2]||'').slice(0,40),o:'',g:'fav'});});
+ Object.keys(d.v).forEach(function(k){if(byId(k)&&VID.test(d.v[k])){var r=vids[k],rest=r?r.v.filter(function(x){return x!==d.v[k];}):[];vids[k]={v:[d.v[k]].concat(rest),i:0};n++;}});
+ (Array.isArray(d.f)?d.f:[]).forEach(function(id){if(byId(id)&&fav.indexOf(id)<0)fav.push(id);});
+ save('mine',mine);save('vids',vids);save('fav',fav);return n;}
+on('share',function(){
+ var u=location.href.split('#')[0]+'#set='+pack(),b=$('shareBox');b.hidden=false;b.value=u;
+ if(navigator.share){navigator.share({title:'老歌伴唱',url:u}).then(function(){$('shareStat').textContent='已分享。';},function(){$('shareStat').textContent='也可以複製下面的連結。';});return;}
+ b.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+ $('shareStat').textContent=ok?'連結已複製。':'請複製下面的連結。';
+});
+on('impGo',function(){var d=unpack($('imp').value);$('impStat').textContent=d?'已匯入 '+apply(d)+' 首歌的影片。':'這不是歌單連結，請重新複製。';count();});
+function vidOf(u){u=u.trim();if(VID.test(u))return u;var m=/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/.exec(u);return m?m[1]:'';}
+on('mSave',function(){
+ var t=$('mT').value.trim().slice(0,60),s=$('mS').value.trim().slice(0,40),id=vidOf($('mU').value),o;
+ if(!t){$('mStat').textContent='請填歌名。';return;}
+ if(!id){$('mStat').textContent='看不懂這個連結，請貼 YouTube 影片的連結。';return;}
+ o=all().filter(function(x){return norm(x.t)===norm(t)&&(!s||!x.s||norm(x.s)===norm(s));})[0];
+ var isNew=!o;if(isNew)o=addMine(t,s);
+ var r=vids[o.id];vids[o.id]={v:[id].concat(r?r.v.filter(function(x){return x!==id;}):[]),i:0};save('vids',vids);
+ $('mStat').textContent=isNew?'已加入「'+t+'」，放在最愛裡。':'「'+o.t+'」的影片已換好。';
+ $('mT').value=$('mS').value=$('mU').value='';count();
+});
+
+/* 收到歌單連結。網址保留不清掉：iPhone 加入主畫面後儲存空間是分開的，要靠網址再帶一次 */
+function offer(){
+ var h=location.hash;if(h.indexOf('#set=')!==0||load('seen','')===h)return;
+ var d=unpack(h);if(!d)return;$('offer').hidden=false;
+ $('offerY').onclick=function(){apply(d);save('seen',h);$('offer').hidden=true;draw();};
+ $('offerN').onclick=function(){save('seen',h);$('offer').hidden=true;};
+}
+window.addEventListener('hashchange',offer);
+/* Android 安裝用；iPhone 不放 manifest，才會保留上面的網址 */
+if(/Android/.test(navigator.userAgent)&&/^http/.test(location.protocol)){
+ var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';
+ document.head.appendChild(l);}
+if('serviceWorker' in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
+size();draw();offer();
+})();
+</script>
+</body>
+</html>
