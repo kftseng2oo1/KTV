@@ -65,6 +65,7 @@ h1{white-space:nowrap;font-size:1.7rem;margin:0;letter-spacing:.08em;line-height
 #msg{padding:14px;font-size:1.15rem;font-weight:700;color:var(--gold);min-height:60px;text-align:center}
 .ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
 .ctl button{min-height:70px;font-size:1.15rem;font-weight:700;background:#17494c;color:#fff}
+.ctl .wide{grid-column:1/-1}
 .ctl .main{background:var(--gold);color:#2b1d00}
 .next{padding:18px 14px calc(24px + var(--sab));color:#dbe8e6}
 .next h2{font-size:1.1rem;margin:0 0 6px}
@@ -73,7 +74,7 @@ h1{white-space:nowrap;font-size:1.7rem;margin:0;letter-spacing:.08em;line-height
 #qlist button{background:none;border:2px solid #5d8582;color:#fff;min-height:48px;padding:0 14px;flex:none}
 #nov{padding:20px 14px}
 #nov p{margin:0 0 14px;font-size:1.15rem}
-#nov .big+.big{margin-top:10px}
+#nov .big~.big{margin-top:10px}
 #done{padding:26px 14px;text-align:center}
 #done b{display:block;font-size:2.2rem;color:var(--gold);line-height:1.3;margin-bottom:6px}
 #done p{margin:0 0 16px;font-size:1.15rem}
@@ -96,7 +97,7 @@ html.playing .phead{padding:6px 14px}
 .stage.live .vbox{flex:none;width:calc((100vh - 76px)*1.7778);max-width:72vw}
 .stage.live .side{flex:1;min-width:0}
 .stage.live .ctl{grid-template-columns:1fr 1fr;gap:8px;padding:0 10px}
-.stage.live .ctl button{min-height:72px;font-size:.95rem;padding:4px}
+.stage.live .ctl button{min-height:64px;font-size:.95rem;padding:4px}
 .stage.live #msg{min-height:0;padding:4px 10px;font-size:.9rem}
 }
 </style>
@@ -127,10 +128,11 @@ html.playing .phead{padding:6px 14px}
     <button class="main" id="bPause">暫停</button><button id="bAgain">從頭唱</button>
     <button id="bOther">換一個影片</button><button id="bNext">下一首</button>
     <button id="bFav">加入最愛</button><button id="bYT">用 YouTube 開</button>
+    <button id="bAM" class="wide">用 Apple Music 唱</button>
    </div>
   </div>
  </div>
- <div id="nov" hidden><p id="novT"></p><a class="big" id="novA" target="_blank" rel="noopener">到 YouTube 唱這首</a><button class="big ghost" id="novS">家人設定</button></div>
+ <div id="nov" hidden><p id="novT"></p><a class="big" id="novA" target="_blank" rel="noopener">到 YouTube 唱這首</a><button class="big ghost" id="novAM">用 Apple Music 唱</button><button class="big ghost" id="novS">家人設定</button></div>
  <div id="done" hidden><b>唱得真好！</b><p id="doneT"></p><button class="big" id="doneNext"></button><button class="big ghost" id="doneAgain" style="margin-top:10px">再唱一次</button></div>
  <div class="next" id="nextBox"><h2>接下來</h2><ul id="qlist"></ul></div>
 </main>
@@ -139,6 +141,10 @@ html.playing .phead{padding:6px 14px}
  <button class="back backd" id="setBack">回歌單</button>
  <h2>字體大小</h2>
  <button class="big ghost" id="bSize"></button>
+
+ <h2>Apple Music</h2>
+ <p>有訂閱 Apple Music 的手機可以打開。唱歌畫面會多一顆按鈕，跳到 Apple Music 搜尋那首歌；播放後開歌詞，按麥克風就能調小原唱。</p>
+ <button class="big ghost" id="bAMset"></button>
 
  <h2>1. YouTube 搜尋金鑰</h2>
  <p>到 Google Cloud 啟用 YouTube Data API v3 並建立 API 金鑰，記得把「網站限制」設成你的網址。金鑰只存在這支手機，不會放進分享的歌單。</p>
@@ -152,7 +158,7 @@ html.playing .phead{padding:6px 14px}
  <p class="stat" id="batStat" role="status"></p>
 
  <h2>3. 傳給長輩的手機</h2>
- <p>連結裡有找好的影片、自己加的歌和最愛。長輩那邊不需要金鑰。先用 Safari 開連結，再加入主畫面。</p>
+ <p>連結裡有找好的影片、自己加的歌、最愛和 Apple Music 設定。長輩那邊不需要金鑰。先用 Safari 開連結，再加入主畫面。</p>
  <button class="big" id="share">分享歌單連結</button>
  <p class="stat" id="shareStat" role="status"></p>
  <textarea id="shareBox" readonly hidden aria-label="歌單連結"></textarea>
@@ -263,6 +269,12 @@ function search(s,cb){
  x.send();
 }
 
+/* ---------- Apple Music：只開搜尋頁，不在站內播放 ---------- */
+var JPNAME=/^(石川小百合|美空雲雀|小柳留美子|內山田洋與酷五人組)$/; /* 中文譯名搜尋會找不到，只用日文歌名 */
+function amURL(s){return 'https://music.apple.com/tw/search?term='+encodeURIComponent(((s.o||s.t)+' '+(JPNAME.test(s.s)?'':s.s)).trim());}
+function amPaint(){var y=load('am',false);$('bAM').hidden=$('novAM').hidden=!y;$('bAMset').textContent=y?'按鈕：顯示中（按一下關掉）':'按鈕：沒有顯示（按一下打開）';}
+function amOpen(){if(player&&ready)player.pauseVideo();window.open(amURL(cur),'_blank');}
+
 /* ---------- 播放 ---------- */
 var cur=null,player=null,ready=false,pending='',token=0,hintT=0,tries=0,apiFail=false;
 function view(v){['home','play','set'].forEach(function(n){$(n).hidden=n!==v;});document.documentElement.classList.toggle('playing',v==='play');window.scrollTo(0,0);}
@@ -342,7 +354,8 @@ on('bOther',function(){
 });
 on('bFav',function(){var i=fav.indexOf(cur.id);if(i>=0)fav.splice(i,1);else fav.unshift(cur.id);save('fav',fav);favPaint();});
 on('bYT',function(){var r=vids[cur.id];if(player&&ready)player.pauseVideo();window.open(r?'https://www.youtube.com/watch?v='+r.v[r.i%r.v.length]:ytSearch(cur),'_blank');});
-on('novS',openSet);
+on('novS',openSet);on('bAM',amOpen);on('novAM',amOpen);
+on('bAMset',function(){save('am',!load('am',false));amPaint();});
 window.onYouTubeIframeAPIReady=make;
 var sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';
 sc.onerror=function(){apiFail=true;if(cur&&!$('play').hidden&&!$('stage').hidden)noVideo('影片播放器載入失敗，請檢查網路後重開。');};document.head.appendChild(sc);
@@ -370,7 +383,7 @@ on('batch',function(){
  })();
 });
 function pack(){var v={};Object.keys(vids).forEach(function(k){var r=vids[k];if(r.v.length&&byId(k))v[k]=r.v[r.i%r.v.length];});
- var j=JSON.stringify({v:v,m:mine.map(function(s){return [s.id,s.t,s.s];}),f:fav});
+ var j=JSON.stringify({v:v,m:mine.map(function(s){return [s.id,s.t,s.s];}),f:fav,a:load('am',false)?1:0});
  return btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function unpack(str){
  var c=String(str).trim();if(c.indexOf('set=')>=0)c=c.split('set=')[1];
@@ -381,6 +394,7 @@ function apply(d){
   if(Array.isArray(a)&&/^u[a-z0-9]{1,16}$/.test(a[0])&&a[1]&&!byId(a[0]))mine.push({id:a[0],t:String(a[1]).slice(0,60),s:String(a[2]||'').slice(0,40),o:'',g:'fav'});});
  Object.keys(d.v).forEach(function(k){if(byId(k)&&VID.test(d.v[k])){var r=vids[k],rest=r?r.v.filter(function(x){return x!==d.v[k];}):[];vids[k]={v:[d.v[k]].concat(rest),i:0};n++;}});
  (Array.isArray(d.f)?d.f:[]).forEach(function(id){if(byId(id)&&fav.indexOf(id)<0)fav.push(id);});
+ if(d.a===1){save('am',true);amPaint();}
  save('mine',mine);save('vids',vids);save('fav',fav);return n;}
 on('share',function(){
  var u=location.href.split('#')[0]+'#set='+pack(),b=$('shareBox');b.hidden=false;b.value=u;
@@ -414,7 +428,7 @@ if(/Android/.test(navigator.userAgent)&&/^http/.test(location.protocol)){
  var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';
  document.head.appendChild(l);}
 if('serviceWorker' in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
-size();draw();offer();
+size();amPaint();draw();offer();
 })();
 </script>
 </body>
