@@ -66,6 +66,7 @@ h1{white-space:nowrap;font-size:1.7rem;margin:0;letter-spacing:.08em;line-height
 .ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
 .ctl button{min-height:70px;font-size:1.15rem;font-weight:700;background:#17494c;color:#fff}
 .ctl .wide{grid-column:1/-1}
+.tip{display:block;font-size:.95rem;font-weight:400;line-height:1.35;margin-top:2px}
 .ctl .main{background:var(--gold);color:#2b1d00}
 .next{padding:18px 14px calc(24px + var(--sab));color:#dbe8e6}
 .next h2{font-size:1.1rem;margin:0 0 6px}
@@ -128,11 +129,11 @@ html.playing .phead{padding:6px 14px}
     <button class="main" id="bPause">暫停</button><button id="bAgain">從頭唱</button>
     <button id="bOther">換一個影片</button><button id="bNext">下一首</button>
     <button id="bFav">加入最愛</button><button id="bYT">用 YouTube 開</button>
-    <button id="bAM" class="wide">用 Apple Music 唱</button>
+    <button id="bAM" class="wide"><span class="lab">用 Apple Music 唱</span><span class="tip">進去後先按左下角對話框，再按麥克風</span></button>
    </div>
   </div>
  </div>
- <div id="nov" hidden><p id="novT"></p><a class="big" id="novA" target="_blank" rel="noopener">到 YouTube 唱這首</a><button class="big ghost" id="novAM">用 Apple Music 唱</button><button class="big ghost" id="novS">家人設定</button></div>
+ <div id="nov" hidden><p id="novT"></p><button class="big" id="novAM"><span>用 Apple Music 唱<span class="tip">進去後先按左下角對話框，再按麥克風</span></span></button><a class="big" id="novA" target="_blank" rel="noopener">到 YouTube 唱這首</a><button class="big ghost" id="novS">家人設定</button></div>
  <div id="done" hidden><b>唱得真好！</b><p id="doneT"></p><button class="big" id="doneNext"></button><button class="big ghost" id="doneAgain" style="margin-top:10px">再唱一次</button></div>
  <div class="next" id="nextBox"><h2>接下來</h2><ul id="qlist"></ul></div>
 </main>
@@ -143,7 +144,8 @@ html.playing .phead{padding:6px 14px}
  <button class="big ghost" id="bSize"></button>
 
  <h2>Apple Music</h2>
- <p>有訂閱 Apple Music 的手機可以打開。唱歌畫面會多一顆按鈕，跳到 Apple Music 搜尋那首歌；播放後開歌詞，按麥克風就能調小原唱。</p>
+ <p>有訂閱 Apple Music 的手機可以打開。唱歌畫面會多一顆按鈕，跳到你指定的版本；沒指定的歌會用歌名搜尋。播放後開歌詞，按麥克風往下拉就能調小原唱。</p>
+ <p id="amCnt"></p>
  <button class="big ghost" id="bAMset"></button>
 
  <h2>1. YouTube 搜尋金鑰</h2>
@@ -158,16 +160,17 @@ html.playing .phead{padding:6px 14px}
  <p class="stat" id="batStat" role="status"></p>
 
  <h2>3. 傳給長輩的手機</h2>
- <p>連結裡有找好的影片、自己加的歌、最愛和 Apple Music 設定。長輩那邊不需要金鑰。先用 Safari 開連結，再加入主畫面。</p>
+ <p>連結裡有找好的影片、自己加的歌、最愛，還有指定的 Apple Music 版本。長輩那邊不需要金鑰。先用 Safari 開連結，再加入主畫面。</p>
  <button class="big" id="share">分享歌單連結</button>
  <p class="stat" id="shareStat" role="status"></p>
  <textarea id="shareBox" readonly hidden aria-label="歌單連結"></textarea>
 
- <h2>自己指定影片</h2>
- <p>自動找到的不喜歡，或想加新歌，在這裡貼影片連結。歌名和歌單上一樣就會換掉原本的影片。</p>
+ <h2>自己指定版本</h2>
+ <p>自動找到的不喜歡，或想加新歌，在這裡貼連結。歌名和歌單上一樣就會換掉原本的版本。YouTube 和 Apple Music 可以各指定一個。</p>
+ <p>Apple Music：先確認那一版有麥克風，再按「⋯」→「分享」→「拷貝連結」。</p>
  <input id="mT" placeholder="歌名" aria-label="歌名">
  <input id="mS" placeholder="歌手（可不填）" aria-label="歌手">
- <input id="mU" placeholder="YouTube 影片連結" autocapitalize="off" aria-label="YouTube 影片連結">
+ <input id="mU" placeholder="YouTube 或 Apple Music 連結" autocapitalize="off" aria-label="YouTube 或 Apple Music 連結">
  <button class="big" id="mSave">存起來</button>
  <p class="stat" id="mStat" role="status"></p>
 
@@ -269,10 +272,17 @@ function search(s,cb){
  x.send();
 }
 
-/* ---------- Apple Music：只開搜尋頁，不在站內播放 ---------- */
-var JPNAME=/^(石川小百合|美空雲雀|小柳留美子|內山田洋與酷五人組)$/; /* 中文譯名搜尋會找不到，只用日文歌名 */
-function amURL(s){return 'https://music.apple.com/tw/search?term='+encodeURIComponent(((s.o||s.t)+' '+(JPNAME.test(s.s)?'':s.s)).trim());}
-function amPaint(){var y=load('am',false);$('bAM').hidden=$('novAM').hidden=!y;$('bAMset').textContent=y?'按鈕：顯示中（按一下關掉）':'按鈕：沒有顯示（按一下打開）';}
+/* ---------- Apple Music：只開連結，不在站內播放 ---------- */
+/* aml[歌號]='tw/album/專輯編號/歌曲編號' 或 'tw/song/歌曲編號'；不存歌名段，分享連結才不會太長 */
+var aml=load('aml',{}),AMP=/^[a-z]{2}\/(album\/\d{1,20}\/\d{1,20}|song\/\d{1,20})$/;
+function amOf(u){
+ var m=/music\.apple\.com\/([a-z]{2})\/(album|song)\/(?:[^\/?#\s]+\/)?(\d+)(\?[^#\s]*)?/.exec(u),k;if(!m)return '';
+ if(m[2]==='song')return m[1]+'/song/'+m[3];
+ k=/[?&]i=(\d+)/.exec(m[4]||'');return k?m[1]+'/album/'+m[3]+'/'+k[1]:'album';}
+function amURL(s){
+ var p=aml[s.id],a;if(!p)return 'https://music.apple.com/tw/search?term='+encodeURIComponent(s.o||s.t);
+ a=p.split('/');return 'https://music.apple.com/'+a[0]+'/'+a[1]+'/_/'+a[2]+(a[3]?'?i='+a[3]:'');}
+function amPaint(){var y=load('am',false);$('bAM').hidden=$('novAM').hidden=!y;$('bAMset').textContent=y?'按鈕：顯示中（按一下關掉）':'按鈕：沒有顯示（按一下打開）';$('amCnt').textContent='已指定 '+Object.keys(aml).length+' 首。';}
 function amOpen(){if(player&&ready)player.pauseVideo();window.open(amURL(cur),'_blank');}
 
 /* ---------- 播放 ---------- */
@@ -287,6 +297,7 @@ function start(s){
  $('pt').textContent=s.t;$('ps').textContent=subOf(s);favPaint();drawQ();view('play');panel('video');msg('');
  var r=vids[s.id];
  if(r&&r.v.length){go();return;}
+ if(!key&&aml[s.id]&&load('am',false)){noVideo('這首歌用 Apple Music 唱。');return;}
  if(!key){noVideo('這首歌還沒準備影片。可以到 YouTube 唱，或請家人先設定。');return;}
  msg('正在找伴唱影片…');
  search(s,function(err){if(my!==token)return;if(err)noVideo(err);else go();});
@@ -383,7 +394,7 @@ on('batch',function(){
  })();
 });
 function pack(){var v={};Object.keys(vids).forEach(function(k){var r=vids[k];if(r.v.length&&byId(k))v[k]=r.v[r.i%r.v.length];});
- var j=JSON.stringify({v:v,m:mine.map(function(s){return [s.id,s.t,s.s];}),f:fav,a:load('am',false)?1:0});
+ var j=JSON.stringify({v:v,m:mine.map(function(s){return [s.id,s.t,s.s];}),f:fav,a:load('am',false)?1:0,l:aml});
  return btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function unpack(str){
  var c=String(str).trim();if(c.indexOf('set=')>=0)c=c.split('set=')[1];
@@ -394,6 +405,8 @@ function apply(d){
   if(Array.isArray(a)&&/^u[a-z0-9]{1,16}$/.test(a[0])&&a[1]&&!byId(a[0]))mine.push({id:a[0],t:String(a[1]).slice(0,60),s:String(a[2]||'').slice(0,40),o:'',g:'fav'});});
  Object.keys(d.v).forEach(function(k){if(byId(k)&&VID.test(d.v[k])){var r=vids[k],rest=r?r.v.filter(function(x){return x!==d.v[k];}):[];vids[k]={v:[d.v[k]].concat(rest),i:0};n++;}});
  (Array.isArray(d.f)?d.f:[]).forEach(function(id){if(byId(id)&&fav.indexOf(id)<0)fav.push(id);});
+ if(d.l&&typeof d.l==='object')Object.keys(d.l).forEach(function(k){if(byId(k)&&AMP.test(d.l[k]))aml[k]=d.l[k];});
+ save('aml',aml);
  if(d.a===1){save('am',true);amPaint();}
  save('mine',mine);save('vids',vids);save('fav',fav);return n;}
 on('share',function(){
@@ -405,13 +418,15 @@ on('share',function(){
 on('impGo',function(){var d=unpack($('imp').value);$('impStat').textContent=d?'已匯入 '+apply(d)+' 首歌的影片。':'這不是歌單連結，請重新複製。';count();});
 function vidOf(u){u=u.trim();if(VID.test(u))return u;var m=/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/.exec(u);return m?m[1]:'';}
 on('mSave',function(){
- var t=$('mT').value.trim().slice(0,60),s=$('mS').value.trim().slice(0,40),id=vidOf($('mU').value),o;
+ var t=$('mT').value.trim().slice(0,60),s=$('mS').value.trim().slice(0,40),u=$('mU').value,ap=amOf(u),id=ap?'':vidOf(u),o;
  if(!t){$('mStat').textContent='請填歌名。';return;}
- if(!id){$('mStat').textContent='看不懂這個連結，請貼 YouTube 影片的連結。';return;}
+ if(ap==='album'){$('mStat').textContent='這是整張專輯的連結，請從那首歌按「⋯」分享。';return;}
+ if(!id&&!ap){$('mStat').textContent='看不懂這個連結，請貼 YouTube 影片或 Apple Music 歌曲的連結。';return;}
  o=all().filter(function(x){return norm(x.t)===norm(t)&&(!s||!x.s||norm(x.s)===norm(s));})[0];
  var isNew=!o;if(isNew)o=addMine(t,s);
- var r=vids[o.id];vids[o.id]={v:[id].concat(r?r.v.filter(function(x){return x!==id;}):[]),i:0};save('vids',vids);
- $('mStat').textContent=isNew?'已加入「'+t+'」，放在最愛裡。':'「'+o.t+'」的影片已換好。';
+ if(ap){aml[o.id]=ap;save('aml',aml);save('am',true);amPaint();}
+ else{var r=vids[o.id];vids[o.id]={v:[id].concat(r?r.v.filter(function(x){return x!==id;}):[]),i:0};save('vids',vids);}
+ $('mStat').textContent=isNew?'已加入「'+t+'」，放在最愛裡。':'「'+o.t+'」的'+(ap?' Apple Music 版本':'影片')+'已設定好。';
  $('mT').value=$('mS').value=$('mU').value='';count();
 });
 
