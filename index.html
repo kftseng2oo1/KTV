@@ -46,6 +46,7 @@ h1{white-space:nowrap;font-size:1.7rem;margin:0;letter-spacing:.08em;line-height
 .add{flex:none;align-self:center;min-width:76px;min-height:56px;background:#fff;border:2px solid var(--teal);color:var(--teal);font-weight:700;padding:0 8px}
 .add.on{background:var(--teal);color:#fff}
 .empty{padding:28px 0;font-size:1.1rem}
+.empty .big~.big:not([hidden]){margin-top:10px}
 .big{display:flex;align-items:center;justify-content:center;width:100%;min-height:64px;background:var(--red);color:#fff;font-weight:700;font-size:1.15rem;padding:10px 14px;text-align:center;text-decoration:none;border-radius:12px}
 .ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}
 .foot{padding:24px 0 calc(130px + var(--sab));text-align:center}
@@ -120,7 +121,7 @@ html.playing .phead{padding:6px 14px}
  <nav class="tabs" aria-label="歌曲分類"><div class="wrap" id="tabs"></div></nav>
  <div class="wrap">
   <ul id="list"></ul>
-  <div class="empty" id="empty" hidden><p id="emptyT"></p><button class="big" id="findNew"></button></div>
+  <div class="empty" id="empty" hidden><p id="emptyT"></p><button class="big" id="findAM">用 Apple Music 找這首</button><button class="big" id="findNew"></button></div>
   <div class="foot"><button class="link" id="toSet">家人設定</button><div class="ver" id="ver"></div></div>
  </div>
  <div id="bar" hidden><div class="wrap"><span id="barText"></span><button id="barGo">開始唱</button></div></div>
@@ -202,7 +203,7 @@ html.playing .phead{padding:6px 14px}
 <script>
 (function(){
 'use strict';
-var VER='2026.12.19-5'; /* 每次發布都要改，App 靠它判斷有沒有新版 */
+var VER='2026.12.19-6'; /* 每次發布都要改，App 靠它判斷有沒有新版 */
 /* 內建歌單：歌號 | 歌名 | 歌手 | 日文原名（日語歌才有）。歌號請勿更動，分享歌單靠它對應 */
 var RAW={tw:['101|望春風|鳳飛飛','102|雨夜花|鄧麗君','103|月夜愁|','104|四季紅|','105|望你早歸|','106|補破網|','107|安平追想曲|','108|港都夜雨|吳晉淮','109|關仔嶺之戀|吳晉淮','110|舊情綿綿|洪一峰','111|淡水暮色|洪一峰','112|思慕的人|洪一峰','113|黃昏的故鄉|文夏','114|媽媽請妳也保重|文夏','115|寶島曼波|文夏','116|孤女的願望|陳芬蘭','117|燒肉粽|郭金發','118|愛拚才會贏|葉啟田','119|浪子的心情|葉啟田','120|車站|張秀卿','121|酒後的心聲|江蕙','122|家後|江蕙'],
 zh:['201|月亮代表我的心|鄧麗君','202|甜蜜蜜|鄧麗君','203|小城故事|鄧麗君','204|何日君再來|鄧麗君','205|我只在乎你|鄧麗君','206|千言萬語|鄧麗君','207|你怎麼說|鄧麗君','208|夜來香|鄧麗君','209|綠島小夜曲|紫薇','210|往事只能回味|尤雅','211|今天不回家|姚蘇蓉','212|負心的人|姚蘇蓉','213|淚的小花|青山','214|榕樹下|余天','215|情人的眼淚|','216|南屏晚鐘|崔萍','217|掌聲響起|鳳飛飛','218|我是一片雲|鳳飛飛','219|楓葉情|鳳飛飛','220|追夢人|鳳飛飛','221|橄欖樹|齊豫','222|外婆的澎湖灣|潘安邦','223|恰似你的溫柔|蔡琴','224|被遺忘的時光|蔡琴'],
@@ -243,9 +244,10 @@ function draw(){
   function paint(){var y=queue.indexOf(s.id)>=0;a.textContent=y?'已點':'點歌';a.className='add'+(y?' on':'');a.setAttribute('aria-label',(y?'取消 ':'點歌 ')+s.t);}
   a.addEventListener('click',function(){var i=queue.indexOf(s.id);if(i>=0)queue.splice(i,1);else queue.push(s.id);paint();bar();});
   paint();li.appendChild(b);li.appendChild(a);L.appendChild(li);});
- $('empty').hidden=rows.length>0;
- $('findNew').hidden=!raw;
- if(raw){$('emptyT').textContent='歌單裡沒有「'+raw+'」。';$('findNew').textContent='到 YouTube 找這首';}
+ $('empty').hidden=rows.length>0&&!raw;
+ $('findNew').hidden=!raw;$('findAM').hidden=!raw||!load('am',false);
+ $('findNew').className=$('findAM').hidden?'big':'big ghost';
+ if(raw){$('emptyT').textContent=rows.length?'沒有想唱的？找「'+raw+'」的其他歌：':'歌單裡沒有「'+raw+'」。';$('findNew').textContent='到 YouTube 找這首';}
  else $('emptyT').textContent='還沒有最愛的歌。唱歌的時候按「加入最愛」，就會放在這裡。';
  bar();
 }
@@ -259,6 +261,11 @@ on('findNew',function(){
  var t=$('q').value.trim().slice(0,60);if(!t)return;
  if(!key){window.open(ytSearch({t:t,s:'',o:''}),'_blank');return;}
  start(addMine(t,''));$('q').value='';
+});
+/* 先當暫時的歌，選了版本才真的加進歌單 */
+on('findAM',function(){
+ var t=$('q').value.trim().slice(0,60);if(!t)return;
+ stop();cur={id:'tmp',t:t,s:'',o:'',g:'fav'};$('pt').textContent=t;$('ps').textContent='';drawQ();view('play');amList();
 });
 function addMine(t,s){var o={id:'u'+Date.now().toString(36),t:t,s:s,o:'',g:'fav'};mine.unshift(o);save('mine',mine);fav.unshift(o.id);save('fav',fav);return o;}
 on('lucky',function(){
@@ -317,7 +324,7 @@ function amFind(s,cb){
  document.head.appendChild(e);
 }
 function amPaint(){var y=load('am',false);$('bAM').hidden=$('novAM').hidden=!y;$('bAMset').textContent=y?'按鈕：顯示中（按一下關掉）':'按鈕：沒有顯示（按一下打開）';$('amCnt').textContent='已指定 '+Object.keys(aml).length+' 首。';}
-function pickShow(t,m){panel('pick');$('pickT').textContent=t;$('pickL').innerHTML='';$('pickOpen').hidden=$('pickOther').hidden=m!=='open';$('pickCopy').hidden=m!=='copy';}
+function pickShow(t,m){panel('pick');$('pickBack').textContent=cur.id==='tmp'?'回歌單':'回到這首歌';$('pickT').textContent=t;$('pickL').innerHTML='';$('pickOpen').hidden=$('pickOther').hidden=m!=='open';$('pickCopy').hidden=m!=='copy';}
 function amGo(){window.open(amURL(aml[cur.id]),'_blank');pickShow('已打開 Apple Music。先按左下角對話框，再按麥克風往下拉。','open');}
 function amOpen(){token++;stop();if(aml[cur.id])amGo();else amList();}
 function amList(){
@@ -327,7 +334,12 @@ function amList(){
   if(!a||!a.length){pickShow((a?'Apple Music 查不到這首歌。':'現在查不到歌曲。')+'可以先複製歌名，到搜尋框長按貼上。','copy');return;}
   pickShow('要唱哪一個版本？選過就會記住。','list');
   a.forEach(function(x){var li=el('li'),b=el('button');b.appendChild(el('span','t',x.s||x.t));b.appendChild(el('span','s',x.t+(x.c?'　'+x.c:'')));
-   b.addEventListener('click',function(){aml[s.id]=x.p;save('aml',aml);amPaint();amGo();});li.appendChild(b);$('pickL').appendChild(li);});});
+   b.addEventListener('click',function(){
+    if(s.id==='tmp'){
+     var n=x.t.replace(/\s*[(（\[【].*$/,'')||x.t;
+     cur=all().filter(function(y){return norm(y.t)===norm(n)&&norm(y.s)===norm(x.s);})[0]||addMine(n.slice(0,60),x.s.slice(0,40));
+     $('pt').textContent=cur.t;$('ps').textContent=subOf(cur);$('q').value='';}
+    aml[cur.id]=x.p;save('aml',aml);amPaint();amGo();});li.appendChild(b);$('pickL').appendChild(li);});});
 }
 function copy(t){
  var b=el('textarea');b.value=t;b.style.position='fixed';b.style.opacity='0';document.body.appendChild(b);b.select();b.setSelectionRange(0,t.length);
@@ -414,7 +426,7 @@ on('bOther',function(){
 on('bFav',function(){var i=fav.indexOf(cur.id);if(i>=0)fav.splice(i,1);else fav.unshift(cur.id);save('fav',fav);favPaint();});
 on('bYT',function(){var r=vids[cur.id];if(player&&ready)player.pauseVideo();window.open(r?'https://www.youtube.com/watch?v='+r.v[r.i%r.v.length]:ytSearch(cur),'_blank');});
 on('novS',openSet);on('bAM',amOpen);on('novAM',amOpen);
-on('pickOpen',amGo);on('pickOther',amList);on('pickBack',function(){start(cur);});
+on('pickOpen',amGo);on('pickOther',amList);on('pickBack',function(){if(cur.id==='tmp')home();else start(cur);});
 on('pickCopy',function(){copy(cur.o||cur.t);window.open('https://music.apple.com/tw/search','_blank');});
 on('bAMset',function(){save('am',!load('am',false));amPaint();});
 window.onYouTubeIframeAPIReady=make;
