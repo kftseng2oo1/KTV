@@ -49,6 +49,7 @@ h1{white-space:nowrap;font-size:1.7rem;margin:0;letter-spacing:.08em;line-height
 .big{display:flex;align-items:center;justify-content:center;width:100%;min-height:64px;background:var(--red);color:#fff;font-weight:700;font-size:1.15rem;padding:10px 14px;text-align:center;text-decoration:none;border-radius:12px}
 .ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}
 .foot{padding:24px 0 calc(130px + var(--sab));text-align:center}
+.ver{color:var(--sub);font-size:.8rem}
 .link{background:none;color:var(--sub);text-decoration:underline;min-height:48px;padding:0 14px}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--teal);padding:12px 0 calc(12px + var(--sab))}
 #bar .wrap{display:flex;gap:10px;align-items:center;color:#fff}
@@ -114,7 +115,7 @@ html.playing .phead{padding:6px 14px}
  <div class="wrap">
   <ul id="list"></ul>
   <div class="empty" id="empty" hidden><p id="emptyT"></p><button class="big" id="findNew"></button></div>
-  <div class="foot"><button class="link" id="toSet">家人設定</button></div>
+  <div class="foot"><button class="link" id="toSet">家人設定</button><div class="ver" id="ver"></div></div>
  </div>
  <div id="bar" hidden><div class="wrap"><span id="barText"></span><button id="barGo">開始唱</button></div></div>
 </main>
@@ -142,6 +143,11 @@ html.playing .phead{padding:6px 14px}
  <button class="back backd" id="setBack">回歌單</button>
  <h2>字體大小</h2>
  <button class="big ghost" id="bSize"></button>
+
+ <h2>更新</h2>
+ <p id="verSet"></p>
+ <button class="big ghost" id="upd">檢查更新</button>
+ <p class="stat" id="updStat" role="status"></p>
 
  <h2>Apple Music</h2>
  <p>有訂閱 Apple Music 的手機可以打開。唱歌畫面會多一顆按鈕，跳到你指定的版本；沒指定的歌會用歌名搜尋。播放後開歌詞，按麥克風往下拉就能調小原唱。</p>
@@ -183,6 +189,7 @@ html.playing .phead{padding:6px 14px}
 <script>
 (function(){
 'use strict';
+var VER='2026.12.19-4'; /* 每次發布都要改，App 靠它判斷有沒有新版 */
 /* 內建歌單：歌號 | 歌名 | 歌手 | 日文原名（日語歌才有）。歌號請勿更動，分享歌單靠它對應 */
 var RAW={tw:['101|望春風|鳳飛飛','102|雨夜花|鄧麗君','103|月夜愁|','104|四季紅|','105|望你早歸|','106|補破網|','107|安平追想曲|','108|港都夜雨|吳晉淮','109|關仔嶺之戀|吳晉淮','110|舊情綿綿|洪一峰','111|淡水暮色|洪一峰','112|思慕的人|洪一峰','113|黃昏的故鄉|文夏','114|媽媽請妳也保重|文夏','115|寶島曼波|文夏','116|孤女的願望|陳芬蘭','117|燒肉粽|郭金發','118|愛拚才會贏|葉啟田','119|浪子的心情|葉啟田','120|車站|張秀卿','121|酒後的心聲|江蕙','122|家後|江蕙'],
 zh:['201|月亮代表我的心|鄧麗君','202|甜蜜蜜|鄧麗君','203|小城故事|鄧麗君','204|何日君再來|鄧麗君','205|我只在乎你|鄧麗君','206|千言萬語|鄧麗君','207|你怎麼說|鄧麗君','208|夜來香|鄧麗君','209|綠島小夜曲|紫薇','210|往事只能回味|尤雅','211|今天不回家|姚蘇蓉','212|負心的人|姚蘇蓉','213|淚的小花|青山','214|榕樹下|余天','215|情人的眼淚|','216|南屏晚鐘|崔萍','217|掌聲響起|鳳飛飛','218|我是一片雲|鳳飛飛','219|楓葉情|鳳飛飛','220|追夢人|鳳飛飛','221|橄欖樹|齊豫','222|外婆的澎湖灣|潘安邦','223|恰似你的溫柔|蔡琴','224|被遺忘的時光|蔡琴'],
@@ -442,6 +449,23 @@ window.addEventListener('hashchange',offer);
 if(/Android/.test(navigator.userAgent)&&/^http/.test(location.protocol)){
  var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';
  document.head.appendChild(l);}
+/* ---------- 更新 ---------- */
+function newest(cb){
+ var x=new XMLHttpRequest();x.open('GET','./?t='+Date.now());x.timeout=10000;
+ x.onload=function(){var m=x.status===200&&/var VER='([^']+)'/.exec(x.responseText);cb(m?m[1]:'');};
+ x.onerror=x.ontimeout=function(){cb('');};x.send();}
+function reload(v){try{sessionStorage.setItem('oldsong.to',v);}catch(e){}location.reload();}
+on('upd',function(){$('updStat').textContent='檢查中…';newest(function(v){
+ if(!v)$('updStat').textContent='連不上網路，請稍後再試。';
+ else if(v===VER)$('updStat').textContent='已經是最新版。';
+ else{$('updStat').textContent='有新版 '+v+'，更新中…';reload(v);}});});
+/* 回到 App 時自動更新；只在歌單畫面、沒點歌也沒在打字時才重新載入，同一版只試一次 */
+function auto(){
+ if(document.hidden||!/^http/.test(location.protocol))return;
+ newest(function(v){var t='';try{t=sessionStorage.getItem('oldsong.to');}catch(e){return;}
+  if(v&&v!==VER&&v!==t&&!$('home').hidden&&!queue.length&&!$('q').value)reload(v);});}
+document.addEventListener('visibilitychange',auto);
+$('ver').textContent='版本 '+VER;$('verSet').textContent='目前版本 '+VER+'。有新版時，回到歌單畫面會自動更新。';auto();
 if('serviceWorker' in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
 size();amPaint();draw();offer();
 })();
