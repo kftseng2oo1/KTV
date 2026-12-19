@@ -77,6 +77,12 @@ h1{white-space:nowrap;font-size:1.7rem;margin:0;letter-spacing:.08em;line-height
 #nov{padding:20px 14px}
 #nov p{margin:0 0 14px;font-size:1.15rem}
 #nov .big~.big{margin-top:10px}
+#pick{padding:16px 14px}
+#pickT{margin:0 0 12px;font-size:1.15rem}
+#pickL{list-style:none;margin:0 0 14px;padding:0}
+#pickL button{display:block;width:100%;min-height:76px;text-align:left;background:#17494c;color:#fff;padding:10px 16px;margin-bottom:8px}
+#pickL .s{color:#c9dcd9}
+#pick .big{margin-bottom:10px}
 #done{padding:26px 14px;text-align:center}
 #done b{display:block;font-size:2.2rem;color:var(--gold);line-height:1.3;margin-bottom:6px}
 #done p{margin:0 0 16px;font-size:1.15rem}
@@ -135,6 +141,13 @@ html.playing .phead{padding:6px 14px}
   </div>
  </div>
  <div id="nov" hidden><p id="novT"></p><button class="big" id="novAM"><span>用 Apple Music 唱<span class="tip">進去後先按左下角對話框，再按麥克風</span></span></button><a class="big" id="novA" target="_blank" rel="noopener">到 YouTube 唱這首</a><button class="big ghost" id="novS">家人設定</button></div>
+ <div id="pick" hidden>
+  <p id="pickT" role="status"></p><ul id="pickL"></ul>
+  <button class="big" id="pickOpen">再開一次</button>
+  <button class="big ghost" id="pickOther">換別的版本</button>
+  <button class="big" id="pickCopy">複製歌名，打開 Apple Music</button>
+  <button class="big ghost" id="pickBack">回到這首歌</button>
+ </div>
  <div id="done" hidden><b>唱得真好！</b><p id="doneT"></p><button class="big" id="doneNext"></button><button class="big ghost" id="doneAgain" style="margin-top:10px">再唱一次</button></div>
  <div class="next" id="nextBox"><h2>接下來</h2><ul id="qlist"></ul></div>
 </main>
@@ -150,7 +163,7 @@ html.playing .phead{padding:6px 14px}
  <p class="stat" id="updStat" role="status"></p>
 
  <h2>Apple Music</h2>
- <p>有訂閱 Apple Music 的手機可以打開。唱歌畫面會多一顆按鈕，跳到你指定的版本；沒指定的歌會用歌名搜尋。播放後開歌詞，按麥克風往下拉就能調小原唱。</p>
+ <p>有訂閱 Apple Music 的手機可以打開。唱歌畫面會多一顆按鈕，第一次會列出各歌手的版本，選過就記住，下次直接開到那首。播放後開歌詞，按麥克風往下拉就能調小原唱。</p>
  <p id="amCnt"></p>
  <button class="big ghost" id="bAMset"></button>
 
@@ -172,7 +185,7 @@ html.playing .phead{padding:6px 14px}
  <textarea id="shareBox" readonly hidden aria-label="歌單連結"></textarea>
 
  <h2>自己指定版本</h2>
- <p>自動找到的不喜歡，或想加新歌，在這裡貼連結。歌名和歌單上一樣就會換掉原本的版本。YouTube 和 Apple Music 可以各指定一個。</p>
+ <p>不喜歡目前的版本，或想加新歌，在這裡貼連結。歌名和歌單上一樣就會換掉原本的版本。YouTube 和 Apple Music 可以各指定一個。</p>
  <p>Apple Music：先確認那一版有麥克風，再按「⋯」→「分享」→「拷貝連結」。</p>
  <input id="mT" placeholder="歌名" aria-label="歌名">
  <input id="mS" placeholder="歌手（可不填）" aria-label="歌手">
@@ -189,7 +202,7 @@ html.playing .phead{padding:6px 14px}
 <script>
 (function(){
 'use strict';
-var VER='2026.12.19-4'; /* 每次發布都要改，App 靠它判斷有沒有新版 */
+var VER='2026.12.19-5'; /* 每次發布都要改，App 靠它判斷有沒有新版 */
 /* 內建歌單：歌號 | 歌名 | 歌手 | 日文原名（日語歌才有）。歌號請勿更動，分享歌單靠它對應 */
 var RAW={tw:['101|望春風|鳳飛飛','102|雨夜花|鄧麗君','103|月夜愁|','104|四季紅|','105|望你早歸|','106|補破網|','107|安平追想曲|','108|港都夜雨|吳晉淮','109|關仔嶺之戀|吳晉淮','110|舊情綿綿|洪一峰','111|淡水暮色|洪一峰','112|思慕的人|洪一峰','113|黃昏的故鄉|文夏','114|媽媽請妳也保重|文夏','115|寶島曼波|文夏','116|孤女的願望|陳芬蘭','117|燒肉粽|郭金發','118|愛拚才會贏|葉啟田','119|浪子的心情|葉啟田','120|車站|張秀卿','121|酒後的心聲|江蕙','122|家後|江蕙'],
 zh:['201|月亮代表我的心|鄧麗君','202|甜蜜蜜|鄧麗君','203|小城故事|鄧麗君','204|何日君再來|鄧麗君','205|我只在乎你|鄧麗君','206|千言萬語|鄧麗君','207|你怎麼說|鄧麗君','208|夜來香|鄧麗君','209|綠島小夜曲|紫薇','210|往事只能回味|尤雅','211|今天不回家|姚蘇蓉','212|負心的人|姚蘇蓉','213|淚的小花|青山','214|榕樹下|余天','215|情人的眼淚|','216|南屏晚鐘|崔萍','217|掌聲響起|鳳飛飛','218|我是一片雲|鳳飛飛','219|楓葉情|鳳飛飛','220|追夢人|鳳飛飛','221|橄欖樹|齊豫','222|外婆的澎湖灣|潘安邦','223|恰似你的溫柔|蔡琴','224|被遺忘的時光|蔡琴'],
@@ -286,16 +299,44 @@ function amOf(u){
  var m=/music\.apple\.com\/([a-z]{2})\/(album|song)\/(?:[^\/?#\s]+\/)?(\d+)(\?[^#\s]*)?/.exec(u),k;if(!m)return '';
  if(m[2]==='song')return m[1]+'/song/'+m[3];
  k=/[?&]i=(\d+)/.exec(m[4]||'');return k?m[1]+'/album/'+m[3]+'/'+k[1]:'album';}
-function amURL(s){
- var p=aml[s.id],a;if(!p)return 'https://music.apple.com/tw/search?term='+encodeURIComponent(s.o||s.t);
- a=p.split('/');return 'https://music.apple.com/'+a[0]+'/'+a[1]+'/_/'+a[2]+(a[3]?'?i='+a[3]:'');}
+function amURL(p){var a=p.split('/');return 'https://music.apple.com/'+a[0]+'/'+a[1]+'/_/'+a[2]+(a[3]?'?i='+a[3]:'');}
+/* iPhone 的 Apple Music 不吃網址裡的搜尋字，所以自己查歌再開到那一首。用 JSONP：這個服務對 fetch 常有 CORS 問題 */
+var amN=0;
+function amFind(s,cb){
+ var f='amcb'+(++amN),e=document.createElement('script'),T=setTimeout(function(){end(null);},12000),over=false;
+ function end(d){if(over)return;over=true;clearTimeout(T);window[f]=function(){};if(e.parentNode)e.parentNode.removeChild(e);
+  if(!d||!Array.isArray(d.results)){cb(null);return;}
+  var t=norm(s.o||s.t),seen={},a=d.results.filter(function(x){return x&&x.trackName&&/^\d+$/.test(x.trackId)&&/^\d+$/.test(x.collectionId)&&x.isStreamable!==false;});
+  var hit=a.filter(function(x){return norm(x.trackName).indexOf(t)>=0;});
+  a=(hit.length?hit:a).map(function(x,i){return {t:String(x.trackName),s:String(x.artistName||''),c:String(x.collectionName||''),p:'tw/album/'+x.collectionId+'/'+x.trackId,
+    w:(s.s&&norm(x.artistName||'').indexOf(norm(s.s))>=0?-100:0)+(/伴奏|伴唱|instrumental|karaoke|カラオケ|純音樂|演奏/i.test(x.trackName+x.collectionName)?100:0)+i};});
+  a.sort(function(x,y){return x.w-y.w;});
+  cb(a.filter(function(x){var k=norm(x.t+'|'+x.s);if(seen[k])return false;seen[k]=1;return true;}).slice(0,12));}
+ window[f]=end;e.onerror=function(){end(null);};
+ e.src='https://itunes.apple.com/search?media=music&entity=song&country=tw&limit=50&term='+encodeURIComponent(s.o||s.t)+'&callback='+f;
+ document.head.appendChild(e);
+}
 function amPaint(){var y=load('am',false);$('bAM').hidden=$('novAM').hidden=!y;$('bAMset').textContent=y?'按鈕：顯示中（按一下關掉）':'按鈕：沒有顯示（按一下打開）';$('amCnt').textContent='已指定 '+Object.keys(aml).length+' 首。';}
-function amOpen(){if(player&&ready)player.pauseVideo();window.open(amURL(cur),'_blank');}
+function pickShow(t,m){panel('pick');$('pickT').textContent=t;$('pickL').innerHTML='';$('pickOpen').hidden=$('pickOther').hidden=m!=='open';$('pickCopy').hidden=m!=='copy';}
+function amGo(){window.open(amURL(aml[cur.id]),'_blank');pickShow('已打開 Apple Music。先按左下角對話框，再按麥克風往下拉。','open');}
+function amOpen(){token++;stop();if(aml[cur.id])amGo();else amList();}
+function amList(){
+ var s=cur,my=++token;pickShow('正在找「'+s.t+'」…','');
+ amFind(s,function(a){
+  if(my!==token||$('play').hidden)return;
+  if(!a||!a.length){pickShow((a?'Apple Music 查不到這首歌。':'現在查不到歌曲。')+'可以先複製歌名，到搜尋框長按貼上。','copy');return;}
+  pickShow('要唱哪一個版本？選過就會記住。','list');
+  a.forEach(function(x){var li=el('li'),b=el('button');b.appendChild(el('span','t',x.s||x.t));b.appendChild(el('span','s',x.t+(x.c?'　'+x.c:'')));
+   b.addEventListener('click',function(){aml[s.id]=x.p;save('aml',aml);amPaint();amGo();});li.appendChild(b);$('pickL').appendChild(li);});});
+}
+function copy(t){
+ var b=el('textarea');b.value=t;b.style.position='fixed';b.style.opacity='0';document.body.appendChild(b);b.select();b.setSelectionRange(0,t.length);
+ try{document.execCommand('copy');}catch(e){}document.body.removeChild(b);}
 
 /* ---------- 播放 ---------- */
 var cur=null,player=null,ready=false,pending='',token=0,hintT=0,tries=0,apiFail=false;
 function view(v){['home','play','set'].forEach(function(n){$(n).hidden=n!==v;});document.documentElement.classList.toggle('playing',v==='play');window.scrollTo(0,0);}
-function panel(p){$('stage').hidden=p!=='video';$('stage').classList.toggle('live',p==='video');$('nov').hidden=p!=='nov';$('done').hidden=p!=='done';}
+function panel(p){$('stage').hidden=p!=='video';$('stage').classList.toggle('live',p==='video');$('nov').hidden=p!=='nov';$('pick').hidden=p!=='pick';$('done').hidden=p!=='done';}
 function msg(t){$('msg').textContent=t||'';}
 function start(s){
  if(!s)return;
@@ -373,6 +414,8 @@ on('bOther',function(){
 on('bFav',function(){var i=fav.indexOf(cur.id);if(i>=0)fav.splice(i,1);else fav.unshift(cur.id);save('fav',fav);favPaint();});
 on('bYT',function(){var r=vids[cur.id];if(player&&ready)player.pauseVideo();window.open(r?'https://www.youtube.com/watch?v='+r.v[r.i%r.v.length]:ytSearch(cur),'_blank');});
 on('novS',openSet);on('bAM',amOpen);on('novAM',amOpen);
+on('pickOpen',amGo);on('pickOther',amList);on('pickBack',function(){start(cur);});
+on('pickCopy',function(){copy(cur.o||cur.t);window.open('https://music.apple.com/tw/search','_blank');});
 on('bAMset',function(){save('am',!load('am',false));amPaint();});
 window.onYouTubeIframeAPIReady=make;
 var sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';
